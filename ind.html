@@ -1,0 +1,138 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إحصائيات ثانوية خالد بن سعيد</title>
+    <style>
+        :root { --primary: #1e40af; --success: #16a34a; --danger: #dc2626; --purple: #7c3aed; --bg: #f1f5f9; --gold: #fbbf24; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: var(--bg); margin: 0; padding: 15px; padding-bottom: 80px; }
+        
+        /* الهيدر */
+        .school-header { 
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            color: white; padding: 30px 20px; border-radius: 20px; text-align: center; 
+            margin-bottom: 20px; box-shadow: 0 10px 20px rgba(30, 64, 175, 0.2);
+            border-bottom: 4px solid var(--gold);
+        }
+        .school-name { font-size: 1.7rem; font-weight: 900; margin: 0; }
+        .system-title { font-size: 0.9rem; opacity: 0.9; margin-top: 5px; display: block; }
+        
+        /* البطاقات */
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; }
+        .stat-card { background: white; padding: 15px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-right: 5px solid var(--primary); }
+        .stat-info h3 { margin: 0; font-size: 0.8rem; color: #64748b; }
+        .stat-info span { font-size: 1.5rem; font-weight: bold; color: #1e293b; }
+        
+        /* منطقة الإدخال */
+        .input-section { background: white; padding: 20px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        label { display: block; margin-bottom: 5px; font-weight: 600; color: #334155; font-size: 0.9rem; }
+        input { width: 100%; padding: 12px; border: 1.5px solid #e2e8f0; border-radius: 10px; margin-bottom: 15px; box-sizing: border-box; font-size: 1rem; outline: none; }
+        input:focus { border-color: var(--primary); }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        
+        .calculated-box { background: #f0fdf4; padding: 12px; border-radius: 10px; margin: 10px 0; display: flex; justify-content: space-between; color: #166534; font-weight: bold; font-size: 0.9rem; }
+        
+        button { width: 100%; background: var(--primary); color: white; border: none; padding: 15px; border-radius: 10px; font-size: 1.1rem; font-weight: bold; cursor: pointer; }
+
+        /* سجل البيانات */
+        .history-section { background: white; border-radius: 20px; padding: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        th, td { padding: 10px 5px; text-align: center; border-bottom: 1px solid #f1f5f9; }
+
+        /* تذييل الصفحة (المبرمج) */
+        .footer { 
+            position: fixed; bottom: 0; left: 0; width: 100%; 
+            background: #f8fafc; border-top: 1px solid #e2e8f0; 
+            padding: 10px 0; text-align: center; font-size: 0.85rem; color: #475569;
+        }
+        .dev-name { color: var(--primary); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="school-header">
+        <h1 class="school-name">ثانوية خالد بن سعيد</h1>
+        <span class="system-title">نظام إحصائيات الغياب الذكي</span>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card" style="border-color: var(--primary);">
+            <div class="stat-info"><h3>إجمالي الطلاب</h3><span id="disp-total">0</span></div>
+        </div>
+        <div class="stat-card" style="border-color: var(--success);">
+            <div class="stat-info"><h3>الحضور</h3><span id="disp-present">0</span></div>
+        </div>
+        <div class="stat-card" style="border-color: var(--danger);">
+            <div class="stat-info"><h3>الغياب</h3><span id="disp-absent">0</span></div>
+        </div>
+        <div class="stat-card" style="border-color: var(--purple);">
+            <div class="stat-info"><h3>النسبة</h3><span id="disp-percent">0%</span></div>
+        </div>
+    </div>
+
+    <div class="input-section">
+        <span lang="en-us">الصف</span>
+        <input type="text" id="class-name" placeholder="مثال: 12 علمي / 1">
+        
+        <div class="row">
+            <div><span lang="en-us">اجمالي عدد الطلاب</span><input type="number" id="in-total" oninput="calculate()"></div>
+            <div><label>عدد الغياب</label><input type="number" id="in-absent" oninput="calculate()"></div>
+        </div>
+
+        <div class="calculated-box">
+            <span>صافي الحضور:</span><span id="calc-res">0</span>
+        </div>
+
+        <button onclick="saveData()">💾 اعتماد وحفظ الفصل</button>
+    </div>
+
+    <div class="history-section">
+        <h4 style="margin:0 0 10px 0;">📋 سجل الفصول</h4>
+        <table id="historyTable">
+            <thead>
+                <tr><th>الفصل</th><th>إجمالي</th><th>غ</th><th>نسبة</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div class="footer">
+        إشراف رئيس قسم الحاسوب: <span class="dev-name">أ. عبدالرحمن العوشز</span>
+    </div>
+
+    <script>
+        function calculate() {
+            const total = parseInt(document.getElementById('in-total').value) || 0;
+            const absent = parseInt(document.getElementById('in-absent').value) || 0;
+            const present = Math.max(0, total - absent);
+            const percent = total > 0 ? ((present / total) * 100).toFixed(1) : 0;
+
+            document.getElementById('disp-total').innerText = total;
+            document.getElementById('disp-absent').innerText = absent;
+            document.getElementById('disp-present').innerText = present;
+            document.getElementById('disp-percent').innerText = percent + "%";
+            document.getElementById('calc-res').innerText = present;
+        }
+
+        function saveData() {
+            const className = document.getElementById('class-name').value;
+            const total = document.getElementById('in-total').value;
+            const absent = document.getElementById('in-absent').value || 0;
+            const percent = document.getElementById('disp-percent').innerText;
+
+            if(!className || !total) { alert("يرجى تعبئة بيانات الفصل"); return; }
+
+            const table = document.getElementById('historyTable').getElementsByTagName('tbody')[0];
+            const row = table.insertRow(0);
+            row.innerHTML = `<td>${className}</td><td>${total}</td><td style="color:red">${absent}</td><td>${percent}</td>`;
+            
+            document.getElementById('class-name').value = "";
+            document.getElementById('in-total').value = "";
+            document.getElementById('in-absent').value = "";
+            calculate();
+        }
+    </script>
+
+</body>
+</html>
